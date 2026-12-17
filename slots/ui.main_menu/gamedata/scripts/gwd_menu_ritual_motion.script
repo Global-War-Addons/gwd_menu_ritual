@@ -1,0 +1,124 @@
+-- Fixed pool of CUIStatics. Each node uses the active provider's atlas for its entire life.
+local sprites = {glow={{2, 2, 96, 96}}, dot={{202, 2, 24, 24}}, smoke={{102, 2, 96, 96}}}
+local sin, cos, pi, exp = math.sin, math.cos, math.pi, math.exp
+local min, max, floor, abs = math.min, math.max, math.floor, math.abs
+local function wave(t) return 0.5 + 0.5*sin(t) end
+local function frac(t) return t-floor(t) end
+local function seed(i) return frac(sin(72.19*i+5.23)*1987) end
+
+function mount(menu, draw, skin, ox, oy)
+  local layer, r = menu.gw_background.layer, menu.gw_background.texture_rect
+  local sx, sy, x0, y0 = draw.sx, draw.sy, ox, oy
+  if not skin.fit then
+    -- Map artwork coordinates through exactly the same cover crop as the background.
+    sx, sy = 1024*1672/(1600*(r[3]-r[1])), 768*941/(900*(r[4]-r[2]))
+    x0, y0 = -1024*r[1]/(r[3]-r[1]), -768*r[2]/(r[4]-r[2])
+  end
+  local serial = 0
+  local function spawn(id, parent, root)
+    local frames = sprites[id]
+    local f = frames[1]
+    serial = serial+1
+    local node = draw:image_region("fx"..serial, skin.fx, f[1], f[2], f[3], f[4], 0, 0, 1, 1, parent or layer)
+    node:Show(false)
+    local ax, ay, bx, by = sx, sy, x0, y0
+    if parent then
+      ax, ay = draw.sx, draw.sy
+      bx, by = root and ox or 0, root and oy or 0
+    end
+    local visible, lastFrame, tint, px, py, pw, ph = false, 1
+    return function(x,y,w,h,alpha,frame,red,green,blue)
+      if not x or alpha < 0.004 then
+        if visible then node:Show(false) end
+        visible = false
+        return
+      end
+      if not visible then node:Show(true) end
+      visible = true
+      local index = frame and floor(frame)%#frames+1 or 1
+      if index ~= lastFrame then
+        local cut = frames[index]
+        addons.ui.atlas.rect(node,cut[1],cut[2],cut[1]+cut[3],cut[2]+cut[4])
+        lastFrame = index
+      end
+      local color = GetARGB(min(255,floor(alpha*255+0.5)),red or 255,green or 255,blue or 255)
+      if tint ~= color then node:SetTextureColor(color) tint = color end
+      local left, top = bx+(x-w*0.5)*ax, by+(y-h*0.5)*ay
+      if left ~= px or top ~= py then node:SetWndPos(left,top) px,py = left,top end
+      if w ~= pw or h ~= ph then node:SetWndSize(w*ax,h*ay) pw,ph = w,h end
+    end
+  end
+  local function group(id,n)
+    local pool = {}
+    for i=1,n do pool[i]=spawn(id) end
+    return pool
+  end
+  local tiles = menu.tiles
+  local anim = addons.ui.anim
+  local start = anim.now()
+  local u = {hit=-10000, at=-10000, changed=-10000}
+  local next_scene = 0
+  local smoke, cinders = group("smoke",9),group("dot",38)
+  local eyes = group("dot",2)
+  local seal, furnace = spawn("glow"),spawn("glow")
+  local function scene(t,age)
+    local flare = exp(-age*5)
+    local fire = .51+.17*sin(4*t)+.06*sin(21*t)+.09*sin(13*t)
+    local pulse = wave(t*1.6)^3
+    seal(1153,95,528,356,.07+.17*pulse+.26*flare,nil,255,36,9)
+    furnace(1133,712,785,280,fire*.36+.19*flare,nil,255,70,12)
+    for i,node in ipairs(eyes) do
+      local x=i==1 and 1094 or 1213
+      local width=30+13*pulse+48*flare
+      node(x,312,width,width*.74,.47+.41*pulse+flare,nil,255,66,8)
+    end
+    for i,node in ipairs(smoke) do
+      local p=frac(seed(i)+t*(.056+.02*seed(i+8)))
+      node(682+753*seed(i+40)+p*81,759-286*p,250+134*p,124+115*p,
+        .135*sin(pi*p),nil,176,77,49)
+    end
+    for i,node in ipairs(cinders) do
+      local p=frac(seed(i)+t*(.16+.26*seed(i+49)))
+      local size=2+5*seed(i+125)
+      node(603+952*seed(i+79)+58*p+15*sin(8*p+i),810-p*(180+460*seed(i+118)),
+        size,size*(1+1.6*p),sin(pi*p)*(.5+.47*wave(9*t+i)),nil,255,102+floor(81*seed(i)),36)
+    end
+  end
+  local left,right={},{}
+  for i,tile in ipairs(tiles) do
+    left[i],right[i]=spawn("glow",tile.button),spawn("glow",tile.button)
+  end
+  local function buttons(now,t)
+    for i,tile in ipairs(tiles) do
+      local strength=tile.hover*(.5+.25*wave(t*5))+tile.press*.5
+      local w=50+34*tile.hover+55*tile.press
+      left[i](35,32,w,48,strength,nil,255,83,24)
+      right[i](skin.w-35,32,w,48,strength,nil,255,83,24)
+    end
+  end
+
+  local function press(index)
+    local now = anim.now()
+    u.pressed, u.at = index, now
+    if now-u.hit>480 then u.hit, u.origin=now,index end
+    next_scene = 0
+  end
+  local function update()
+    local now = anim.now()
+    local focus
+    for i=1,#tiles do
+      if tiles[i].focused and tiles[i].enabled then focus=i break end
+    end
+    if u.focus ~= focus then
+      u.focus = focus
+      if focus then u.changed = now end
+    end
+    local t, age = (now-start)/1000, (now-u.hit)/1000
+    buttons(now,t,age)
+    if now >= next_scene then
+      next_scene = now + 30
+      scene(t,age)
+    end
+  end
+  return {update=update,press=press}
+end

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<string_table>
+  <string id="st_gwd_menu_ritual_rus"><text>RU</text></string>
+  <string id="st_gwd_menu_ritual_eng"><text>EN</text></string>
+  <string id="st_gwd_menu_ritual_war"><text>NEW WAR</text></string>
+  <string id="st_gwd_menu_ritual_load"><text>LOAD</text></string>
+  <string id="st_gwd_menu_ritual_factions"><text>FACTION EDITOR</text></string>
+  <string id="st_gwd_menu_ritual_medal"><text>ACHIEVEMENTS</text></string>
+  <string id="st_gwd_menu_ritual_options"><text>OPTIONS</text></string>
+  <string id="st_gwd_menu_ritual_exit"><text>EXIT</text></string>
+</string_table>

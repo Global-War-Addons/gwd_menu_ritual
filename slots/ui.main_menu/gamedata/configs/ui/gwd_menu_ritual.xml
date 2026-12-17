@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<w>
+  <image x="0" y="0" width="1" height="1" stretch="1"/>
+  <btn_credits x="44.16" y="239.7867" width="280.32" height="54.6133">
+    <label x="24.32" y="0" width="231.68" height="54.6133"><text font="dossier_gwd_menu_ritual_label" r="236" g="217" b="191" align="c" vert_align="c" complex_mode="0">st_gwd_menu_ritual_war</text></label>
+  </btn_credits>
+  <btn_load x="44.16" y="302.08" width="280.32" height="54.6133">
+    <label x="24.32" y="0" width="231.68" height="54.6133"><text font="dossier_gwd_menu_ritual_label" r="236" g="217" b="191" align="c" vert_align="c" complex_mode="0">st_gwd_menu_ritual_load</text></label>
+  </btn_load>
+  <btn_faction_editor x="44.16" y="364.3733" width="280.32" height="54.6133">
+    <label x="24.32" y="0" width="231.68" height="54.6133"><text font="dossier_gwd_menu_ritual_label" r="236" g="217" b="191" align="c" vert_align="c" complex_mode="0">st_gwd_menu_ritual_factions</text></label>
+  </btn_faction_editor>
+  <btn_achievements x="44.16" y="426.6667" width="280.32" height="54.6133">
+    <label x="24.32" y="0" width="231.68" height="54.6133"><text font="dossier_gwd_menu_ritual_label" r="236" g="217" b="191" align="c" vert_align="c" complex_mode="0">st_gwd_menu_ritual_medal</text></label>
+  </btn_achievements>
+  <btn_options x="44.16" y="488.96" width="280.32" height="54.6133">
+    <label x="24.32" y="0" width="231.68" height="54.6133"><text font="dossier_gwd_menu_ritual_label" r="236" g="217" b="191" align="c" vert_align="c" complex_mode="0">st_gwd_menu_ritual_options</text></label>
+  </btn_options>
+  <btn_quit x="44.16" y="551.2533" width="280.32" height="54.6133">
+    <label x="24.32" y="0" width="231.68" height="54.6133"><text font="dossier_gwd_menu_ritual_label" r="236" g="217" b="191" align="c" vert_align="c" complex_mode="0">st_gwd_menu_ritual_exit</text></label>
+  </btn_quit>
+</w>
